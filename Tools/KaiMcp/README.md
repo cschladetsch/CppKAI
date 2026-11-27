@@ -1,7 +1,7 @@
 # KAI MCP server
 
 An [MCP](https://modelcontextprotocol.io) server that lets an agent such as
-Claude Code run Rho or Pi code through the KAI Console and read back what it
+Claude Code run Rho, Pi or Sigma code through the KAI Console and read back what it
 printed.
 
 It has one tool, `run_rho`. Each call writes the code to a temporary file and
@@ -14,7 +14,7 @@ sequenceDiagram
     participant M as kai_mcp.py
     participant C as Console.exe
     A->>M: run_rho(code, language)
-    M->>M: write snippet.rho / snippet.pi to a temp dir
+    M->>M: write snippet.rho / .pi / .sigma to a temp dir
     M->>C: Console -n -l rho snippet.rho
     C-->>M: stdout, stderr, exit code
     M-->>A: output, then stderr and exit code if any
@@ -48,8 +48,8 @@ uv run --script Tools/KaiMcp/kai_mcp.py
 
 | Parameter | Default | Meaning |
 |-----------|---------|---------|
-| `code` | | Rho or Pi source |
-| `language` | `rho` | `rho` or `pi` |
+| `code` | | Rho, Pi or Sigma source |
+| `language` | `rho` | `rho`, `pi` or `sigma` |
 | `timeout_seconds` | `10` | Kill the Console after this long and return `Timed out after Ns.` |
 | `trace` | `0` | Console trace level, passed as `-t` |
 
@@ -116,7 +116,20 @@ Error: Failed to execute: ...\snippet.rho
 ## Notes
 
 - A Rho function must be defined before it is called: Rho binds the name when
-  its `fun` statement runs.
+  its `fun` statement runs. Sigma functions may come after their calls.
+- Sigma is type-checked before it runs. A type error comes back on stderr as
+  `Error: line:column: message`, one per error, and nothing runs:
+
+  ```sigma
+  y: int = "s"
+  ```
+
+  ```
+  (no output)
+  --- stderr ---
+  Error: 1:10: cannot initialise 'y': expected int, got str
+  ...
+  ```
 - The Console runs with the folder that holds it as its working directory, so
   it finds its DLLs on Windows.
 - Each call is independent. Variables and functions do not carry over

@@ -493,7 +493,7 @@ CppKAI/
 ├── Demo/              ContinuationMobilityDemo
 ├── Doc/               Guides, tutorials, design notes
 ├── Scripts/           Build, test and demo scripts
-├── Tools/KaiMcp/      KAI MCP server: runs Rho and Pi through the Console
+├── Tools/KaiMcp/      KAI MCP server: runs Rho, Pi and Sigma through the Console
 └── Ext/               Submodules
     ├── CppKaiCore/        Registry, Executor, GC, Language/Common
     ├── CppKaiLanguage/    Pi and Rho
