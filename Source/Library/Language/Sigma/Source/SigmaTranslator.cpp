@@ -36,7 +36,13 @@ class RhoEmitter {
             const auto &top = root->GetChildren();
             if (std::find(top.begin(), top.end(), inst.fun) == top.end()) Instance(out, inst, 0);
         }
-        for (auto const &st : root->GetChildren()) Statement(out, st, 0);
+        // Top-level functions are hoisted: the checker lets a call come before
+        // its definition, and Rho binds a name only when the `fun` runs.
+        const auto isFunction = [](const NodePtr &st) { return st->GetType() == Ast::Function; };
+        for (auto const &st : root->GetChildren())
+            if (isFunction(st)) Statement(out, st, 0);
+        for (auto const &st : root->GetChildren())
+            if (!isFunction(st)) Statement(out, st, 0);
         return out;
     }
 

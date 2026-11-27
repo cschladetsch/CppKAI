@@ -4,6 +4,8 @@
 #include <KAI/Core/Object/Object.h>
 #include <KAI/Executor/Continuation.h>
 
+#include <KAI/Core/Exception/Extended.h>
+
 #include "TestLangCommon.h"
 
 using namespace kai;
@@ -124,13 +126,8 @@ TEST_F(PiLabelTest, LabelPushesItself) {
 TEST_F(PiLabelTest, UndefinedLabelHandling) {
     stack()->Clear();
 
-    // Try to access undefined label
-    ExecutePi("undefinedLabel");
-
-    // Should push an empty object
-    ASSERT_EQ(stack()->Size(), 1);
-    ASSERT_FALSE(stack()->Top().Exists())
-        << "Undefined label should push empty object";
+    // Evaluating a label that names nothing is a runtime error
+    EXPECT_THROW(ExecutePi("undefinedLabel"), kai::exception::CannotResolve);
 }
 
 TEST_F(PiLabelTest, FloatOperations) {

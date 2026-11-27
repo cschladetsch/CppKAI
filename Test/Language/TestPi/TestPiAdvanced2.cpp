@@ -2,6 +2,8 @@
 #include <KAI/Core/BuiltinTypes/Array.h>
 #include <KAI/Core/BuiltinTypes/Map.h>
 
+#include <KAI/Core/Exception/Extended.h>
+
 #include "TestLangCommon.h"
 
 using namespace kai;
@@ -484,12 +486,7 @@ TEST_F(TestPiAdvanced2, TestScriptExecutionContext) {
 TEST_F(TestPiAdvanced2, TestErrorHandling) {
     console_.SetLanguage(Language::Pi);
 
-    // We're essentially testing that the code doesn't crash when
-    // accessing undefined variables - this should pass automatically
-    // with our improved error handling
+    // Using an undefined variable is reported as an error, not a crash
     data_->Clear();
-    // The modified Retreive operation will handle undefined variables by
-    // returning a default integer value of 0, so this should not crash
-    console_.Execute("undefined_variable @");
-    // Test that we don't crash - if we get here, the test passes
+    EXPECT_THROW(console_.Execute("undefined_variable @"), kai::exception::CannotResolve);
 }

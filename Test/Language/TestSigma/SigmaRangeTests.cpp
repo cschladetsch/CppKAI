@@ -110,6 +110,16 @@ TEST_F(SigmaRangeTests, TemplateCalledBeforeItsDefinition) {
         7);
 }
 
+// The function really runs: a skipped call would leave 7 behind, not 14.
+TEST_F(SigmaRangeTests, FunctionCalledBeforeItsDefinitionRuns) {
+    EXPECT_EQ(Run<int>(
+        "r = twice(7)\n"
+        "fun twice(x: int) -> int\n"
+        "    return x * 2\n"
+        "r"),
+        14);
+}
+
 TEST_F(SigmaRangeTests, TemplateOverStrings) {
     EXPECT_EQ(Run<String>(
         "fun longer[T](a: T, b: T) -> T\n"
