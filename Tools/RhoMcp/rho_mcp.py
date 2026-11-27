@@ -34,8 +34,11 @@ def run_rho(
     Rho is a Python-like, indentation-based language: `fun f(n)` defines a
     function, `print(x)` writes output. Only printed values appear in the
     result; the value of the last expression is not echoed in script mode.
-    Note: the KAI Console currently reports some runtime errors silently, so
-    empty output may mean the program failed.
+    A function must be defined before it is called.
+    Errors come back under `--- stderr ---` with a non-zero exit code:
+    lexer and parser errors as `line:column: message` (1-based) with a caret,
+    runtime errors as `Exception: ...` (e.g. `CannotResolve: label=x` for an
+    undefined name).
     """
     if not CONSOLE.exists():
         return f"KAI Console not found at {CONSOLE}. Build CppKAI or set KAI_CONSOLE."

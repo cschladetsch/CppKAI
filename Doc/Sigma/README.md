@@ -549,8 +549,13 @@ m = mean(samples)
 m
 ```
 
-The generated Rho differs from hand-written Rho in three ways, each to work
+The generated Rho differs from hand-written Rho in four ways, each to work
 around current Rho behaviour:
+
+- **Top-level functions come first.** Rho binds a function when its `fun`
+  statement runs, and a call to a name that is not bound yet is a
+  `CannotResolve` error. Sigma lets a call come before its definition, so
+  the emitter writes every top-level function ahead of the other statements.
 
 - **Every operator expression is parenthesised.** Rho parses `-1 + 5` as `-1`:
   a leading sign returns early in `RhoParser::Additive()` and the rest of the
@@ -631,7 +636,7 @@ flowchart BT
 | Headers | `Include/KAI/Language/Sigma` |
 | Sources | `Source/Library/Language/Sigma/Source` (the `SigmaLang` library) |
 | Design notes | [`Doc/Sigma.md`](../Sigma.md): continuation operators |
-| Tests | `Test/Language/TestSigma` (`TestSigma`: 603 tests) |
+| Tests | `Test/Language/TestSigma` (`TestSigma`: 604 tests) |
 | Example programs | `Test/Language/TestSigma/Scripts/*.sigma` (115 programs) |
 
 Build and run the tests from the CppKAI root:
@@ -676,7 +681,8 @@ Sigma, and objects built by factories with methods and properties.
 `SigmaInteropMoreTests` adds 45: evaluation order and short-circuit around
 native calls, wider signatures, session behaviour across `Run` calls, objects
 shared with `Set`, and compile-time checks of native signatures.
-`SigmaRangeTests` adds 50 more: templates as higher-order helpers (map,
+`SigmaRangeTests` adds 51 more: templates as higher-order helpers (map,
 filter, fold), variadic folds, list and map element assignment, nested
 control flow, recursion (Ackermann, fast power, Fibonacci), operator edge
-cases, and the exact `line:col: message` of common static errors.
+cases, the exact `line:col: message` of common static errors, and calls that
+come before the function's definition.

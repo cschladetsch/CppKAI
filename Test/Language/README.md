@@ -47,7 +47,7 @@ On Windows, `py run.py test-pi` builds and runs TestPi alone.
 
 ## Adding tests
 
-1. Follow the structure of the language's folder; Pi, Rho and Tau list their sources explicitly in `CMakeLists.txt`; Sigma and PiNet are globbed
+1. Follow the structure of the language's folder; Pi, Rho and Tau list their sources explicitly in `CMakeLists.txt`; Sigma and PiNet are globbed. The glob runs when CMake configures, so after adding a Sigma or PiNet test file (or pulling one), re-run `cmake build` before building, or the new file is silently left out
 2. Add both passing and rejected cases
 3. Add an example script where it shows the feature
 4. Update this README and [Doc/TEST_SUMMARY.md](../../Doc/TEST_SUMMARY.md)

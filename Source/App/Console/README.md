@@ -6,11 +6,37 @@ The interactive REPL for KAI. It runs Pi, Rho and Sigma on one Executor and one 
 ./Bin/Console                    # interactive Pi (default)
 ./Bin/Console -l rho             # interactive Rho
 ./Bin/Console -l sigma           # interactive Sigma
-./Bin/Console script.sigma       # run a script; language from .pi, .rho or .sigma
+./Bin/Console script.sigma       # run a script, then stay in the REPL; language from .pi, .rho or .sigma
+./Bin/Console -n script.rho      # run a script and exit
 ./Bin/Console -t 2 script.rho    # with trace level 2
 ```
 
+Options: `-l`/`--language pi|rho|sigma`, `-n`/`--non-interactive`, `-i`/`--interactive` (the default), `-t`/`--trace 0-5`, `--verbose`, `-v`/`--version`, `-h`/`--help`.
+
 Built-in commands: `help`, `clear`, `exit`, `quit`, `pi`, `rho`, `sigma`, `history`, `stack`.
+
+## Running a script
+
+The whole file is translated as a program, so every line runs. A script that fails reports why on stderr and stops; `-n` then exits with code 1, which makes Console usable from scripts and tools such as the [Rho MCP server](../../../Tools/RhoMcp/README.md).
+
+| Failure | What you see |
+|---------|--------------|
+| Lexer or parser error, Pi or Rho | `Error: line:column: message`, both 1-based, then the source line with a caret |
+| Sigma type error | `Error: line:column: message`, one per error |
+| Runtime error | `Exception: ...`, e.g. `CannotResolve: label=x` for an undefined name, or `Division by zero` |
+
+```
+$ ./Bin/Console -n bad.rho
+Error: 1:15: Unterminated string literal
+
+print("foo" + "bar')
+              ^
+Error: Failed to execute: bad.rho
+```
+
+Only what the program prints appears on stdout; the value of the last expression is not echoed when running a file.
+
+Without `-n`, Console enters the REPL after the script. The REPL leaves at end of input as if `exit` was typed, so `Console script.rho < /dev/null` runs the script and exits, and piped lines run after the script before it exits. The exit code is 0 unless the script failed. At a terminal, Ctrl-D (Ctrl-Z then Enter on Windows) ends input the same way.
 
 ## How it is put together
 

@@ -9,6 +9,7 @@ set(header_path ${TEST_HOME}/Include)
 # Console test files
 set(sources
     ${source_path}/ConsoleRegressionTests.cpp
+    ${source_path}/ConsoleEndOfInputTests.cpp
     ${source_path}/TestConsoleNetworking.cpp
     ${TEST_HOME}/Language/TestLangCommon.cpp
     ${TEST_HOME}/Common/TestCommon.cpp

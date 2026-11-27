@@ -15,7 +15,7 @@ flowchart LR
 | Strings and arrays | `PiStringOperationsTests.cpp`, `ArrayOpTest.cpp` |
 | Control flow | `PiControlFlowTests.cpp`, `PiAdvancedControlFlowTests.cpp`, `PiForLoopTests.cpp` |
 | Continuations | `PiContinuationTests.cpp`, `PiAdvancedContinuationTests.cpp`, `PiContinuationOperatorTests.cpp`, `PiSuspendResumeReplaceTests.cpp`, `PiTailRecursionTests.cpp`, `TestPiContinuation.cpp` |
-| Lexer and parser | `TestPiParser.cpp`, `TestFloatParsing.cpp`, `TestIdentifierDebug.cpp`, `TestPiLabels.cpp` |
+| Lexer and parser | `TestPiParser.cpp`, `TestFloatParsing.cpp`, `TestIdentifierDebug.cpp`, `TestPiLabels.cpp` (including that an undefined label throws `CannotResolve`) |
 | Shell backticks | `PiBacktick*Tests.cpp` |
 | Breadth | `PiCenturyTests*.cpp`, `PiComprehensiveTests.cpp`, `PiNovelTests.cpp`, `PiVeryComplexTests.cpp`, `TutorialTest.cpp` |
 

@@ -335,8 +335,19 @@ Covered by `Test/Network/NestedFutureTest.cpp`, `NestedFutureParamTests.cpp` and
 ```bash
 ./Console                    # interactive Pi (default)
 ./Console -l rho             # interactive Rho
-./Console script.pi          # run a Pi script
+./Console script.pi          # run a Pi script, then stay in the REPL
+./Console -n script.rho      # run a Rho script and exit
 ./Console -t 2 script.rho    # run with trace level 2
+```
+
+A script that fails stops with its error on stderr, and `Console -n` exits with code 1. Lexer and parser errors give a 1-based `line:column`, the source line and a caret; runtime errors include using an undefined name (`CannotResolve`):
+
+```
+Error: 2:5: Unterminated string literal
+
+x = 1
+y = "abc
+    ^
 ```
 
 ```
@@ -475,6 +486,7 @@ CppKAI/
 ├── Demo/              ContinuationMobilityDemo
 ├── Doc/               Guides, tutorials, design notes
 ├── Scripts/           Build, test and demo scripts
+├── Tools/RhoMcp/      MCP server that runs Rho and Pi through the Console
 └── Ext/               Submodules
     ├── CppKaiCore/        Registry, Executor, GC, Language/Common
     ├── CppKaiLanguage/    Pi and Rho
@@ -512,7 +524,7 @@ Core never depends on Sigma, PiNet or any front end. Extensions attach through h
 - **Building**: [Build Guide](Doc/BUILD.md) | [Out-of-Source Builds](Doc/OUT_OF_SOURCE_BUILD.md) | [Install](Doc/Install.md) | [CMake](CMake/README.md)
 - **Testing**: [Test Overview](Test/README.md) | [Language Tests](Test/Language/README.md) | [Network Tests](Test/Network/README.md) | [Test Summary](Doc/TEST_SUMMARY.md)
 - **Diagrams**: [Architecture Resources](resources/README.md)
-- **LLM tooling**: [LmmReadme](Doc/LmmReadme.md)
+- **LLM tooling**: [LmmReadme](Doc/LmmReadme.md) | [Rho MCP server](Tools/RhoMcp/README.md)
 - **Status**: [TODO](Doc/TODO.md)
 
 ## Platforms

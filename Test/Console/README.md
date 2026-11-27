@@ -15,6 +15,7 @@ flowchart LR
 | File | Kind | Built |
 |------|------|-------|
 | `ConsoleRegressionTests.cpp` | gtest | yes, in `TestConsole` |
+| `ConsoleEndOfInputTests.cpp` | gtest | yes, in `TestConsole`; skipped on Linux, where the REPL reads the terminal rather than `std::cin` |
 | `TestConsoleNetworking.cpp` | gtest | yes, in `TestConsole` |
 | `TestAdvancedZshFeatures.cpp` | gtest | no, not in the CMake target |
 | `RunConsoleTests.sh` | shell script against `Bin/Console` | |
@@ -31,6 +32,11 @@ flowchart LR
 
 **Shell commands** (with `ENABLE_SHELL_SYNTAX=ON`)
 - Backticks, embedded substitution, `$` prefix (which disables history expansion)
+
+**End of input**
+- `Console::Run()` returns at end of input, as if `exit` was typed: after running every line, after a last line with no newline, and inside an unclosed `{`
+- Lines after `exit` do not run
+- The tests run the REPL on a scratch `HOME`, so they never touch `~/.kai_history`
 
 **Languages and networking**
 - Switching between `pi`, `rho` and `sigma`
