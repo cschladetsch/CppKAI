@@ -16,6 +16,17 @@ KAI_BEGIN
 /// Any type error fails translation; nothing runs. The generated Rho is
 /// fully parenthesised and makes int -> float widening explicit, so it does
 /// not depend on Rho's operator precedence.
+/// A piece of one line of generated Rho that came from one Sigma token: its
+/// columns in the Rho line, and where that token is in the Sigma source.
+/// Verbatim text (a name, a literal, a pi block) keeps its offsets, so a
+/// column inside it maps to the same column inside the Sigma token.
+struct RhoFragment {
+    int column = 0;
+    int length = 0;
+    SourceLocation where;
+    bool verbatim = false;
+};
+
 class SigmaTranslator : public TranslatorBase<SigmaParser> {
    public:
     using Parent = TranslatorBase<SigmaParser>;
@@ -47,7 +58,8 @@ class SigmaTranslator : public TranslatorBase<SigmaParser> {
     [[nodiscard]] SourceLocation ToSigma(SourceLocation inRho) const;
 
     std::string rho_;
-    std::vector<SourceLocation> origins_;  // per line of rho_
+    std::vector<SourceLocation> origins_;               // per line of rho_
+    std::vector<std::vector<RhoFragment>> fragments_;  // per line of rho_
     std::shared_ptr<const std::string> sigmaSource_;
     std::vector<std::string> errors_;
     SigmaChecker::Globals session_;

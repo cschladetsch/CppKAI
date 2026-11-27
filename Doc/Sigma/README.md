@@ -550,11 +550,14 @@ Error: 4:14: Division by zero
              ^
 ```
 
-The emitter notes which Sigma statement wrote each line of Rho, so the line is
-always the Sigma one. For the column, the failing name or operator in the Rho
-line is matched to the same occurrence in the Sigma line. Where the two lines
-don't agree on it, for example a pack element `xs__0`, the column is the start
-of the statement.
+The emitter marks each name, literal, operator, `[`, member name and
+`assert` it writes with the Sigma token it came from, and notes which columns
+of the Rho line each one takes. A position in the Rho maps to the Sigma token
+of the fragment there, so the column is exact even where Rho rewrites the
+statement: `x += xs[7]` (written as `x = (x + xs[7])`), the second `/` of
+`4 / a / b`, or an expression widened to `float`. A position in code with no
+Sigma token of its own, such as a pack element `xs__0`, falls back to the
+start of the statement.
 
 ## How Sigma compiles
 
@@ -661,11 +664,6 @@ flowchart BT
   apostrophe but not both; Sigma uses whichever quote is free in the generated
   Rho and rejects text that needs the pair: `a string cannot contain both '
   and "`.
-- **Maps in the Console app.** `Console file.sigma` stops with `Unknown
-  Class ... type_number_=30` (Map) on a program that uses a `Map`, such as
-  `Scripts/Inventory.sigma`. The same program type-checks and runs in
-  `TestSigma`, whose registry is set up by the test fixture, so the problem is
-  in how the Console app's registry handles `Map`, not in Sigma.
 
 ## Source and tests
 

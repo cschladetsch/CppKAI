@@ -192,9 +192,46 @@ TEST_F(ConsoleRuntimeErrorTests, SigmaListIndexPastTheEnd) {
               "           ^\n");
 }
 
-TEST_F(ConsoleRuntimeErrorTests, WithoutAPositionTheMessageStandsAlone) {
-    // Code inside a pi { } block in Rho has no recorded positions.
-    EXPECT_EQ(Report(Language::Rho, "pi { 1 1 + 3 == assert }"), "Error: Assertion failed\n");
+TEST_F(ConsoleRuntimeErrorTests, ErrorInsideAPiBlockInRho) {
+    // The Pi tokens come from the Rho lexer, so they point into the Rho line.
+    EXPECT_EQ(Report(Language::Rho, "x = 1\ny = pi { 1 1 + 3 == assert }"),
+              "Error: 2:21: Assertion failed\n"
+              "\n"
+              "y = pi { 1 1 + 3 == assert }\n"
+              "                    ^\n");
+}
+
+// Sigma columns come from the generated Rho's own tokens, so they are exact
+// where Rho rewrites the statement: repeated operators, x op= e, widening.
+TEST_F(ConsoleRuntimeErrorTests, SigmaColumnOfTheSecondOfTwoOperators) {
+    EXPECT_EQ(FirstLine(Language::Sigma, "a: int = 1\nb: int = 4 / a / (a - 1)"), "Error: 2:16: Division by zero");
+}
+
+TEST_F(ConsoleRuntimeErrorTests, SigmaColumnInACompoundAssignment) {
+    EXPECT_EQ(FirstLine(Language::Sigma, "xs: List[int] = [1, 2]\nx: int = 0\nx += xs[7]"),
+              "Error: 3:8: Index out of range: index=7, size=2");
+}
+
+TEST_F(ConsoleRuntimeErrorTests, SigmaColumnInAWidenedExpression) {
+    EXPECT_EQ(FirstLine(Language::Sigma, "n: int = 0\nf: float = 1.5 + 6 / n"), "Error: 2:20: Division by zero");
+}
+
+TEST_F(ConsoleRuntimeErrorTests, SigmaColumnOfTheThirdOfThreeIndexes) {
+    EXPECT_EQ(FirstLine(Language::Sigma, "s: str = \"ab\"\nt: str = s[0] + s[0] + s[2]"),
+              "Error: 2:25: Index out of range: index=2, size=2");
+}
+
+// The Console registers Map itself. The fixture above adds it to its own
+// registry too, so this uses a Console of its own.
+TEST(ConsoleMapTests, AMapWorksInAConsoleOfItsOwn) {
+    Console console;
+    TestLangCommon::SetupTranslatorsForConsole(console);
+    console.SetLanguage(Language::Rho);
+    EXPECT_EQ(console.Process(String("m = {\"a\": 1, \"b\": 2}\ny = m[\"b\"] + m.at(\"a\")")).StdString(), "");
+    console.Process(String("y"));
+    auto data = console.GetExecutor()->GetDataStack();
+    ASSERT_FALSE(data->Empty());
+    EXPECT_EQ(ConstDeref<int>(data->Top()), 3);
 }
 
 TEST_F(ConsoleRuntimeErrorTests, FileLineNumbersCountCommentsAndBlankLines) {

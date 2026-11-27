@@ -34,7 +34,7 @@ print("foo" + "bar')
 Error: Failed to execute: bad.rho
 ```
 
-A runtime error inside a function points at the line in the function body, wherever it was called from; in the REPL that can be an earlier input. Line numbers count every line of the file, comments and blank lines included. Sigma errors point at the Sigma source, not the Rho it compiles to: the line is exact, and the column is the failing name or operator where Sigma and the generated Rho agree, otherwise the start of the statement. Code in a `pi { }` block inside Rho has no recorded position, so its errors print the message alone.
+A runtime error inside a function points at the line in the function body, wherever it was called from; in the REPL that can be an earlier input. Line numbers count every line of the file, comments and blank lines included. Sigma errors point at the Sigma source, not the Rho it compiles to, at the token that failed. Code in a `pi { }` block inside Rho points at its Pi token in the Rho line.
 
 Only what the program prints appears on stdout; the value of the last expression is not echoed when running a file.
 

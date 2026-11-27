@@ -150,8 +150,6 @@ int main(int argc, char** argv) {
                               std::make_shared<SigmaTranslator>(console.GetRegistry()),
                               /*indentedBlocks*/ true, /*prompt*/ "σ");
         // PiNet: a continuation may only be sent if it binds every name it uses.
-	   // PiNet: a continuation may only be sent if it binds every name it uses.
-   console.AddSendCheck([&console](Object payload) { PiNet::Require(payload, &console.GetTree()); })    ;
         console.AddSendCheck([&console](Object payload) { PiNet::Require(payload, &console.GetTree()); });
         Process::trace = options.verbose ? 1 : 0;
 

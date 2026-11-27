@@ -2,7 +2,6 @@
 #include <KAI/Language/Sigma/SigmaTranslator.h>
 
 #include <algorithm>
-#include <cctype>
 #include <optional>
 #include <utility>
 
@@ -33,6 +32,8 @@ class RhoEmitter {
     /// For each line of the Rho that Program wrote, where it came from in the
     /// Sigma source (unknown for code from an earlier input).
     [[nodiscard]] const std::vector<SourceLocation> &GetOrigins() const { return origins_; }
+    /// For each line, the fragments of it that came from a Sigma token.
+    [[nodiscard]] const std::vector<std::vector<RhoFragment>> &GetFragments() const { return fragments_; }
 
     std::string Program(const NodePtr &root) {
         std::string out;
@@ -58,6 +59,8 @@ class RhoEmitter {
 
    private:
     std::vector<SourceLocation> origins_;
+    std::vector<std::vector<RhoFragment>> fragments_;
+    std::vector<std::pair<SourceLocation, bool>> marks_;  // by id: where, verbatim
     bool foreign_ = false;
     const SigmaChecker &checker_;
     const std::unordered_set<const SigmaAstNode *> *widened_;
@@ -149,10 +152,41 @@ class RhoEmitter {
 
     static std::string Indent(int depth) { return std::string(static_cast<size_t>(depth) * 4, ' '); }
 
-    // Writes one line of Rho, noting the Sigma node it came from.
+    // Writes one line of Rho, noting the Sigma node it came from and where
+    // each marked fragment of it came from (see Mark).
     void Line(std::string &out, const NodePtr &from, const std::string &text) {
-        out += text + "\n";
+        std::string line;
+        std::vector<RhoFragment> fragments;
+        for (std::size_t n = 0; n < text.size(); ++n) {
+            if (text[n] == kMarkStart) {
+                const std::size_t end = text.find(kMarkId, n);
+                const auto &[where, verbatim] = marks_.at(std::stoul(text.substr(n + 1, end - n - 1)));
+                fragments.push_back({static_cast<int>(line.size()), -1, where, verbatim});
+                n = end;
+            } else if (text[n] == kMarkEnd) {
+                for (auto it = fragments.rbegin(); it != fragments.rend(); ++it)
+                    if (it->length < 0) {
+                        it->length = static_cast<int>(line.size()) - it->column;
+                        break;
+                    }
+            } else {
+                line += text[n];
+            }
+        }
+        out += line + "\n";
         origins_.push_back(foreign_ ? SourceLocation{} : Origin(from));
+        fragments_.push_back(std::move(fragments));
+    }
+
+    // Wraps `text` in markers naming the Sigma token of `node`, so Line can
+    // tell which columns of the Rho line it occupies. Control characters
+    // cannot occur in Sigma source, and Line removes them all.
+    static constexpr char kMarkStart = '\x01', kMarkId = '\x02', kMarkEnd = '\x03';
+    std::string Mark(const NodePtr &node, const std::string &text, bool verbatim = false) {
+        const auto &tok = node->GetToken();
+        if (foreign_ || tok.lexer == nullptr) return text;
+        marks_.push_back({{tok.lineNumber, tok.slice.Start}, verbatim});
+        return kMarkStart + std::to_string(marks_.size() - 1) + kMarkId + text + kMarkEnd;
     }
 
     // The source position of a node: its own token, or its first child's.
@@ -254,7 +288,7 @@ class RhoEmitter {
             case Ast::Return: return ch.empty() ? "return" : "return " + Expr(ch[0]);
             case Ast::Break: return "break";
             case Ast::Continue: return "continue";
-            case Ast::Assert: return "assert(" + Expr(ch[0]) + ")";
+            case Ast::Assert: return Mark(node, "assert") + "(" + Expr(ch[0]) + ")";
             case Ast::ExprStatement: return Expr(ch[0]);
             default: return Expr(node);
         }
@@ -292,9 +326,9 @@ class RhoEmitter {
         const auto &ch = node->GetChildren();
         switch (node->GetType()) {
             case Ast::TokenType:
-                if (node->GetToken().type == Tok::String) return StringLiteral(node);
-                return node->Text();
-            case Ast::PiBlock: return node->Text();
+                if (node->GetToken().type == Tok::String) return Mark(node, StringLiteral(node));
+                return Mark(node, node->Text(), /*verbatim*/ true);
+            case Ast::PiBlock: return Mark(node, node->Text(), /*verbatim*/ true);
             case Ast::Binary: {
                 std::string left = Expr(ch[0]);
                 // Rho reads '&' after a call's ')' as the suspend operator
@@ -305,15 +339,15 @@ class RhoEmitter {
                     return "(" + left + " ? " + Expr(ch[1]) + " : false)";
                 if (node->GetToken().type == Tok::Or)
                     return "(" + left + " ? true : " + Expr(ch[1]) + ")";
-                return "(" + left + " " + node->Text() + " " + Expr(ch[1]) + ")";
+                return "(" + left + " " + Mark(node, node->Text()) + " " + Expr(ch[1]) + ")";
             }
-            case Ast::Unary: return "(" + node->Text() + Expr(ch[0]) + ")";
+            case Ast::Unary: return "(" + Mark(node, node->Text()) + Expr(ch[0]) + ")";
             case Ast::Ternary:
                 if (auto taken = Static(ch[0])) return Expr(*taken ? ch[1] : ch[2]);
                 return "(" + Expr(ch[0]) + " ? " + Expr(ch[1]) + " : " + Expr(ch[2]) + ")";
             case Ast::Fold: return FoldOut(node);
-            case Ast::Member: return Raw(ch[0]) + "." + node->Text();
-            case Ast::Index: return Raw(ch[0]) + "[" + Expr(ch[1]) + "]";
+            case Ast::Member: return Raw(ch[0]) + "." + Mark(node, node->Text(), /*verbatim*/ true);
+            case Ast::Index: return Raw(ch[0]) + Mark(node, "[") + Expr(ch[1]) + "]";
             case Ast::Call: {
                 // xs.size() is the pack's length, a constant in each instance.
                 if (ch[0]->GetType() == Ast::Member && ch[0]->Text() == "size" &&
@@ -345,6 +379,7 @@ class RhoEmitter {
 bool SigmaTranslator::Compile(const char *text) {
     rho_.clear();
     origins_.clear();
+    fragments_.clear();
     sigmaSource_.reset();
     errors_.clear();
     failed = false;
@@ -380,80 +415,25 @@ bool SigmaTranslator::Compile(const char *text) {
     RhoEmitter emitter(checker);
     rho_ = emitter.Program(parser.GetRoot());
     origins_ = emitter.GetOrigins();
+    fragments_ = emitter.GetFragments();
     sigmaSource_ = std::make_shared<const std::string>(text);
     session_ = checker.GetGlobals();
     return true;
 }
 
-namespace {
-
-std::vector<std::string> SplitLines(const std::string &text) {
-    std::vector<std::string> lines;
-    std::size_t start = 0;
-    while (start <= text.size()) {
-        std::size_t end = text.find('\n', start);
-        if (end == std::string::npos) end = text.size();
-        std::string line = text.substr(start, end - start);
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        lines.push_back(std::move(line));
-        start = end + 1;
-    }
-    return lines;
-}
-
-bool IsWordChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0 || c == '_'; }
-
-// The token starting at `column` of `line`: a name or number, or one or two
-// operator characters. Empty at a space, a bracket or past the end.
-std::string TokenAt(const std::string &line, int column) {
-    const int size = static_cast<int>(line.size());
-    if (column < 0 || column >= size) return {};
-    const char c = line[column];
-    if (c == ' ' || c == '(' || c == ')') return {};
-    int end = column + 1;
-    if (IsWordChar(c)) {
-        while (end < size && IsWordChar(line[end])) ++end;
-    } else if (end < size && line[end] == '=') {
-        ++end;  // ==, <=, >=, !=
-    }
-    return line.substr(column, end - column);
-}
-
-// Columns where `token` starts in `line`; a name only as a whole word.
-std::vector<int> Occurrences(const std::string &line, const std::string &token) {
-    std::vector<int> at;
-    if (token.empty()) return at;
-    const bool word = IsWordChar(token[0]);
-    for (std::size_t n = line.find(token); n != std::string::npos; n = line.find(token, n + 1)) {
-        const bool before = n == 0 || !IsWordChar(line[n - 1]);
-        const bool after = n + token.size() >= line.size() || !IsWordChar(line[n + token.size()]);
-        if (!word || (before && after)) at.push_back(static_cast<int>(n));
-    }
-    return at;
-}
-
-}  // namespace
-
 SourceLocation SigmaTranslator::ToSigma(SourceLocation inRho) const {
     if (!inRho.Known() || inRho.line >= static_cast<int>(origins_.size())) return {};
     const SourceLocation origin = origins_[inRho.line];
-    if (!origin.Known() || !sigmaSource_) return {};
+    if (!origin.Known()) return {};
 
-    // The line is the Sigma statement's. For the column, take the token that
-    // failed in the Rho line and find the same occurrence of it in the Sigma
-    // line. Rho adds parentheses and renames pack elements, so when the two
-    // lines do not agree, use the statement's own column.
-    const auto rhoLines = SplitLines(rho_);
-    const auto sigmaLines = SplitLines(*sigmaSource_);
-    if (inRho.line >= static_cast<int>(rhoLines.size()) || origin.line >= static_cast<int>(sigmaLines.size()))
-        return origin;
-    const std::string token = TokenAt(rhoLines[inRho.line], inRho.column);
-    const auto inRhoLine = Occurrences(rhoLines[inRho.line], token);
-    const auto inSigmaLine = Occurrences(sigmaLines[origin.line], token);
-    const auto found = std::find(inRhoLine.begin(), inRhoLine.end(), inRho.column);
-    if (found != inRhoLine.end() && inRhoLine.size() == inSigmaLine.size())
-        return {origin.line, inSigmaLine[found - inRhoLine.begin()]};
-    return origin;
+    // The innermost fragment that covers the column, else the statement.
+    const RhoFragment *best = nullptr;
+    for (auto const &f : fragments_[inRho.line])
+        if (f.where.Known() && inRho.column >= f.column && inRho.column < f.column + f.length)
+            if (!best || f.column >= best->column) best = &f;
+    if (!best) return origin;
+    if (!best->verbatim) return best->where;
+    return {best->where.line, best->where.column + (inRho.column - best->column)};
 }
 
 Pointer<Continuation> SigmaTranslator::Translate(const char *text, Structure st) {

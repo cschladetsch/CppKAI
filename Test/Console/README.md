@@ -15,7 +15,7 @@ flowchart LR
 | File | Kind | Built |
 |------|------|-------|
 | `ConsoleRegressionTests.cpp` | gtest | yes, in `TestConsole` |
-| `ConsoleEndOfInputTests.cpp` | gtest | yes, in `TestConsole`; skipped on Linux, where the REPL reads the terminal rather than `std::cin` |
+| `ConsoleEndOfInputTests.cpp` | gtest | yes, in `TestConsole`; feeds the REPL through `Console::SetInput`, so it runs on every platform |
 | `ConsoleRuntimeErrorTests.cpp` | gtest | yes, in `TestConsole` |
 | `TestConsoleNetworking.cpp` | gtest | yes, in `TestConsole` |
 | `TestAdvancedZshFeatures.cpp` | gtest | no, not in the CMake target |
@@ -42,7 +42,9 @@ flowchart LR
 **Runtime error positions**
 - Pi, Rho and Sigma runtime errors report `line:column`, the source line and a caret, at the instruction that failed
 - Inside a function body, an `if` block, and a function defined in an earlier input
-- Sigma positions are in the Sigma source, including a function hoisted above its call
+- Sigma positions are in the Sigma source, including a function hoisted above its call, with exact columns where Rho rewrites the statement (`x += xs[7]`, repeated operators, widening)
+- Errors inside a `pi { }` block in Rho point at the Pi token
+- `Map` works in a Console the test fixture did not set up (`ConsoleMapTests`)
 - `1 0 /` in Pi raises `Division by zero` instead of being folded to 0
 - A list or string index out of range, negative included, raises `Index out of range` at the `[` for reads and writes, in Rho and Sigma, and at Pi's `at`; so do a non-integer index and indexing a value that is not a list
 - Line numbers in files count comments and blank lines

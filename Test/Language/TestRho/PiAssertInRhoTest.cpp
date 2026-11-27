@@ -49,11 +49,11 @@ TEST(RhoLanguage, PiAssertInRho) {
     // Convert to std::string for easier testing
     std::string stdResult = result.StdString();
 
-    // If the assertion failed, Process returns the runtime error, which
-    // starts with "Error: "
+    // If the assertion failed, Process returns the runtime error, at its
+    // place in the Rho line: "Error: 1:17: Assertion failed"
     ASSERT_FALSE(stdResult.empty())
         << "Failing Pi assertion should return an error message";
-    ASSERT_TRUE(stdResult.find("Error: Assertion failed") != std::string::npos)
+    ASSERT_TRUE(stdResult.find("Error: 1:17: Assertion failed") != std::string::npos)
         << "Error message should indicate an exception occurred, but got: "
         << stdResult;
 }

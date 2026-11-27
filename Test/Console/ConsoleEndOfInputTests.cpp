@@ -19,9 +19,8 @@ using namespace kai;
 // It used to ignore end of input on Windows and macOS and prompt forever, so
 // `Console script.rho` with nothing on stdin never exited.
 //
-// These tests feed Run() through std::cin. On Linux the REPL reads the
-// terminal directly (file descriptor 0), not std::cin, so they are skipped
-// there.
+// These tests feed Run() a stream through Console::SetInput, so they run the
+// same on every platform, Linux included, whatever stdin is.
 
 namespace {
 
@@ -60,20 +59,16 @@ struct RunResult {
 class ConsoleEndOfInputTests : public ::testing::Test {
    protected:
     void SetUp() override {
-#ifdef __linux__
-        GTEST_SKIP() << "the Linux REPL reads file descriptor 0, not std::cin";
-#endif
         console_ = std::make_unique<Console>();
         TestLangCommon::SetupTranslatorsForConsole(*console_);
     }
 
     // Runs the REPL on `input` and waits for it to return.
     RunResult Run(const std::string &input) {
-        std::istringstream in(input);
+        in_ = std::make_unique<std::istringstream>(input);
+        console_->SetInput(in_.get());
         std::ostringstream out;
-        std::streambuf *oldIn = std::cin.rdbuf(in.rdbuf());
         std::streambuf *oldOut = std::cout.rdbuf(out.rdbuf());
-        std::cin.clear();
 
         auto pending = std::async(std::launch::async, [this] { return console_->Run(); });
         RunResult result;
@@ -83,8 +78,6 @@ class ConsoleEndOfInputTests : public ::testing::Test {
         }
 
         std::cout.rdbuf(oldOut);
-        std::cin.rdbuf(oldIn);
-        std::cin.clear();
         result.out = out.str();
 
         if (!result.returned) {
@@ -100,6 +93,7 @@ class ConsoleEndOfInputTests : public ::testing::Test {
     auto Data() const { return console_->GetExecutor()->GetDataStack(); }
 
     ScratchHome home_;
+    std::unique_ptr<std::istringstream> in_;
     std::unique_ptr<Console> console_;
 };
 
