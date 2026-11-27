@@ -390,24 +390,25 @@ From lowest to highest precedence:
 | `-` `+` (prefix) | numbers |
 | `!` (prefix) | `bool` |
 | `~` (prefix) | `int` |
-| `f(...)` `a[i]` `a.m` | must follow a name |
+| `f(...)` `a[i]` `a.m` | must follow a name; `.m` may also follow a list literal |
 | `f(...)&` `f(...)!` | continuation operators, written directly after the `)` |
 
 - `int` with `int` gives `int`, so `7 / 2` is `3`. If either operand is a
   `float`, the result is a `float`.
 - Calls, indexing and `.` must follow a name: `g[1][0]` and
-  `xs.slice(1, 3).size()` are fine, but `[1, 2][0]` is rejected, because Rho
-  would read it as two separate expressions.
+  `xs.slice(1, 3).size()` are fine. A list literal may be followed by `.`,
+  as in `[1, 2].at(0)` or `[1, 2, 3].size()`, but `[1, 2][0]` is rejected,
+  because Rho would read it as two lists; the error suggests `.at(i)`.
 
 ## Lists and maps
 
 | Expression | Type |
 |------------|------|
-| `xs[i]` | `T`, with `i: int` |
+| `xs[i]`, `xs.at(i)` | `T`, with `i: int` |
 | `xs.size()` | `int` |
 | `xs.push(v)` | `void`, with `v: T` |
 | `xs.slice(a, b)` | `List[T]` |
-| `m[k]` | `V`, with `k: str` |
+| `m[k]`, `m.at(k)` | `V`, with `k: str` |
 | `m.keys()` | `List[str]` |
 | `m.size()`, `s.size()` | `int` |
 
@@ -671,7 +672,7 @@ flowchart BT
 | Headers | `Include/KAI/Language/Sigma` |
 | Sources | `Source/Library/Language/Sigma/Source` (the `SigmaLang` library) |
 | Design notes | [`Doc/Sigma.md`](../Sigma.md): continuation operators |
-| Tests | `Test/Language/TestSigma` (`TestSigma`: 604 tests) |
+| Tests | `Test/Language/TestSigma` (`TestSigma`: 614 tests) |
 | Example programs | `Test/Language/TestSigma/Scripts/*.sigma` (115 programs) |
 
 Build and run the tests from the CppKAI root:
@@ -721,3 +722,5 @@ filter, fold), variadic folds, list and map element assignment, nested
 control flow, recursion (Ackermann, fast power, Fibonacci), operator edge
 cases, the exact `line:col: message` of common static errors, and calls that
 come before the function's definition.
+`SigmaListAtTests` covers `xs.at(i)` and `m.at(k)`: on names, literals and
+chains, their types and errors, and the rejected `[1, 2][0]`.

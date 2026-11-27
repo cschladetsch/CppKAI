@@ -21,6 +21,7 @@ Status: every test passes; see [Doc/TEST_SUMMARY.md](../../../Doc/TEST_SUMMARY.m
 | Pi blocks and mixed languages | `RhoPiBlockTests.cpp`, `SimplePiBlockTest.cpp`, `MixedLanguageTest.cpp`, `PiAssertInRhoTest.cpp` |
 | Syntax | `SemicolonSyntaxTests.cpp`, `TestForLoopSemicolons.cpp` |
 | Expression and program parsing | `ExpressionProgramParityTest.cpp`: the two entry points agree, Console runs every line, and an expression rejects trailing input |
+| Lists | `ListAtTest.cpp`: `xs.at(i)`, on a literal and chained; `[1, 2][0]` is an error, and the first parse error is the one reported |
 | Shell backticks | `RhoBacktick*Tests.cpp` |
 | Script files | `RhoScriptBasedTests.cpp` runs named scripts from [`Scripts/`](Scripts/README.md) |
 | Breadth | `RhoComprehensiveTests.cpp`, `RhoAdvancedTests.cpp`, `ExtendedRhoTests.cpp` |

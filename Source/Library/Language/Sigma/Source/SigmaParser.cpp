@@ -443,9 +443,13 @@ SigmaParser::AstNodePtr SigmaParser::Postfix() {
     if (!expr) return nullptr;
 
     const bool isName = expr->GetType() == Ast::TokenType && expr->GetToken().type == Tok::Name;
-    if (!isName) {
-        // Rho only accepts '.', '(' and '[' after a name; anything else would
-        // be silently parsed as two expressions.
+    const bool isList = expr->GetType() == Ast::List;
+    if (isList && Is(Tok::OpenSquare))
+        return Error("a list literal cannot be indexed with [ ]; use .at(i)");
+    if (!isName && !(isList && Is(Tok::Dot))) {
+        // Rho only accepts '.', '(' and '[' after a name, and '.' after a
+        // list literal; anything else would be silently parsed as two
+        // expressions.
         if (Is(Tok::Dot) || Is(Tok::OpenParen) || Is(Tok::OpenSquare))
             return Error("'.', calls and indexing must follow a name in Sigma; assign the value to a variable first");
         return expr;

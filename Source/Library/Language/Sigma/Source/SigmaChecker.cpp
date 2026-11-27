@@ -1518,10 +1518,12 @@ SigmaTypePtr SigmaChecker::MethodCall(const NodePtr &call, const NodePtr &member
     if (receiver->Is(Kind::List)) {
         const auto &element = receiver->args[0];
         if (name == "size") return Arguments(call, what, {}, args), T(Kind::Int);
+        if (name == "at") return Arguments(call, what, {T(Kind::Int)}, args), element;  // xs[i]
         if (name == "push") return Arguments(call, what, {element}, args), T(Kind::Void);
         if (name == "slice") return Arguments(call, what, {T(Kind::Int), T(Kind::Int)}, args), receiver;
     } else if (receiver->Is(Kind::Map)) {
         if (name == "size") return Arguments(call, what, {}, args), T(Kind::Int);
+        if (name == "at") return Arguments(call, what, {T(Kind::Str)}, args), receiver->args[1];  // m[k]
         if (name == "keys") return Arguments(call, what, {}, args), SigmaType::ListOf(receiver->args[0]);
     } else if (receiver->Is(Kind::Str)) {
         if (name == "size") return Arguments(call, what, {}, args), T(Kind::Int);
