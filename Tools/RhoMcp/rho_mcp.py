@@ -1,0 +1,75 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["mcp>=2.3"]
+# ///
+"""MCP server that runs Rho (or Pi) code through the KAI Console and returns the output.
+
+Run:      uv run --script rho_mcp.py
+Register: claude mcp add rho -- uv run --script <path>\\rho_mcp.py
+"""
+
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+from typing import Literal
+
+from mcp.server.mcpserver import MCPServer
+
+DEFAULT_CONSOLE = Path(__file__).resolve().parents[2] / "Bin" / "Console.exe"
+CONSOLE = Path(os.environ.get("KAI_CONSOLE", DEFAULT_CONSOLE))
+
+mcp = MCPServer("rho")
+
+
+@mcp.tool()
+def run_rho(
+    code: str,
+    language: Literal["rho", "pi"] = "rho",
+    timeout_seconds: int = 10,
+    trace: int = 0,
+) -> str:
+    """Run a KAI Rho (or Pi) program and return what it printed.
+
+    Rho is a Python-like, indentation-based language: `fun f(n)` defines a
+    function, `print(x)` writes output. Only printed values appear in the
+    result; the value of the last expression is not echoed in script mode.
+    Note: the KAI Console currently reports some runtime errors silently, so
+    empty output may mean the program failed.
+    """
+    if not CONSOLE.exists():
+        return f"KAI Console not found at {CONSOLE}. Build CppKAI or set KAI_CONSOLE."
+
+    with tempfile.TemporaryDirectory() as tmp:
+        script = Path(tmp) / f"snippet.{language}"
+        script.write_text(code, encoding="utf-8")
+        args = [str(CONSOLE), "-n", "-l", language]
+        if trace:
+            args += ["-t", str(trace)]
+        args.append(str(script))
+        try:
+            proc = subprocess.run(
+                args,
+                cwd=CONSOLE.parent,  # so Console finds its DLLs
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=timeout_seconds,
+            )
+        except subprocess.TimeoutExpired:
+            return f"Timed out after {timeout_seconds}s."
+
+    out = proc.stdout.strip()
+    err = proc.stderr.strip()
+    parts = [out or "(no output)"]
+    if err:
+        parts.append(f"--- stderr ---\n{err}")
+    if proc.returncode != 0:
+        parts.append(f"--- exit code {proc.returncode} ---")
+    return "\n".join(parts)
+
+
+if __name__ == "__main__":
+    mcp.run()  # stdio transport
