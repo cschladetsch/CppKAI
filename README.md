@@ -493,7 +493,7 @@ CppKAI/
 ├── Demo/              ContinuationMobilityDemo
 ├── Doc/               Guides, tutorials, design notes
 ├── Scripts/           Build, test and demo scripts
-├── Tools/RhoMcp/      MCP server that runs Rho and Pi through the Console
+├── Tools/KaiMcp/      KAI MCP server: runs Rho and Pi through the Console
 └── Ext/               Submodules
     ├── CppKaiCore/        Registry, Executor, GC, Language/Common
     ├── CppKaiLanguage/    Pi and Rho
@@ -531,7 +531,7 @@ Core never depends on Sigma, PiNet or any front end. Extensions attach through h
 - **Building**: [Build Guide](Doc/BUILD.md) | [Out-of-Source Builds](Doc/OUT_OF_SOURCE_BUILD.md) | [Install](Doc/Install.md) | [CMake](CMake/README.md)
 - **Testing**: [Test Overview](Test/README.md) | [Language Tests](Test/Language/README.md) | [Network Tests](Test/Network/README.md) | [Test Summary](Doc/TEST_SUMMARY.md)
 - **Diagrams**: [Architecture Resources](resources/README.md)
-- **LLM tooling**: [LmmReadme](Doc/LmmReadme.md) | [Rho MCP server](Tools/RhoMcp/README.md)
+- **LLM tooling**: [LmmReadme](Doc/LmmReadme.md) | [KAI MCP server](Tools/KaiMcp/README.md)
 - **Status**: [TODO](Doc/TODO.md)
 
 ## Platforms

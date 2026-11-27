@@ -17,7 +17,7 @@ Built-in commands: `help`, `clear`, `exit`, `quit`, `pi`, `rho`, `sigma`, `histo
 
 ## Running a script
 
-The whole file is translated as a program, so every line runs. A script that fails reports why on stderr and stops; `-n` then exits with code 1, which makes Console usable from scripts and tools such as the [Rho MCP server](../../../Tools/RhoMcp/README.md).
+The whole file is translated as a program, so every line runs. A script that fails reports why on stderr and stops; `-n` then exits with code 1, which makes Console usable from scripts and tools such as the [KAI MCP server](../../../Tools/KaiMcp/README.md).
 
 | Failure | What you see |
 |---------|--------------|

@@ -2,10 +2,10 @@
 # requires-python = ">=3.10"
 # dependencies = ["mcp>=2.3"]
 # ///
-"""MCP server that runs Rho (or Pi) code through the KAI Console and returns the output.
+"""KAI MCP server: runs Rho (or Pi) code through the KAI Console and returns the output.
 
-Run:      uv run --script rho_mcp.py
-Register: claude mcp add rho -- uv run --script <path>\\rho_mcp.py
+Run:      uv run --script kai_mcp.py
+Register: claude mcp add kai -- uv run --script <path>\\kai_mcp.py
 """
 
 import os
@@ -19,7 +19,7 @@ from mcp.server.mcpserver import MCPServer
 DEFAULT_CONSOLE = Path(__file__).resolve().parents[2] / "Bin" / "Console.exe"
 CONSOLE = Path(os.environ.get("KAI_CONSOLE", DEFAULT_CONSOLE))
 
-mcp = MCPServer("rho")
+mcp = MCPServer("kai")
 
 
 @mcp.tool()

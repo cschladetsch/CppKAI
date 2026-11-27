@@ -1,4 +1,4 @@
-# Rho MCP server
+# KAI MCP server
 
 An [MCP](https://modelcontextprotocol.io) server that lets an agent such as
 Claude Code run Rho or Pi code through the KAI Console and read back what it
@@ -11,7 +11,7 @@ Console with nothing left over from the last one.
 ```mermaid
 sequenceDiagram
     participant A as Agent
-    participant M as rho_mcp.py
+    participant M as kai_mcp.py
     participant C as Console.exe
     A->>M: run_rho(code, language)
     M->>M: write snippet.rho / snippet.pi to a temp dir
@@ -33,7 +33,7 @@ sequenceDiagram
 With Claude Code, from the repository root:
 
 ```bash
-claude mcp add rho -- uv run --script Tools/RhoMcp/rho_mcp.py
+claude mcp add kai -- uv run --script Tools/KaiMcp/kai_mcp.py
 ```
 
 Use an absolute path to the script if the server should work from any
@@ -41,7 +41,7 @@ directory, and add `--scope user` to register it for every project. To try
 it without an agent, run it on stdio:
 
 ```bash
-uv run --script Tools/RhoMcp/rho_mcp.py
+uv run --script Tools/KaiMcp/kai_mcp.py
 ```
 
 ## The `run_rho` tool
