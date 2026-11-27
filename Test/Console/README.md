@@ -48,6 +48,7 @@ flowchart LR
 - `1 0 /` in Pi raises `Division by zero` instead of being folded to 0
 - A list or string index out of range, negative included, raises `Index out of range` at the `[` for reads and writes, in Rho and Sigma, and at Pi's `at`; so do a non-integer index and indexing a value that is not a list
 - Line numbers in files count comments and blank lines
+- After a runtime error the next input runs, and its own errors are reported: a run that throws leaves the Executor as it was before the run
 
 **Languages and networking**
 - Switching between `pi`, `rho` and `sigma`

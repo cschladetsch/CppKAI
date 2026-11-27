@@ -123,6 +123,7 @@ foreach (lang ${langs})
             ${source_path}/SimpleStatementTest.cpp           # Test simple statements
             ${source_path}/ExpressionProgramParityTest.cpp   # Ensure 1+2 behaves the same as expression and program
             ${source_path}/ListAtTest.cpp                    # xs.at(i), on literals too; [1, 2][0] is an error
+            ${source_path}/RhoSemanticsTest.cpp              # +=, short-circuit && and ||, escapes, a leading sign
             ${source_path}/SimpleFunctionTest.cpp            # Test simple function calls
             ${source_path}/FunctionScopeTest.cpp             # Test function scope in loops
             ${source_path}/DebugFunctionInLoop.cpp           # Debug function calls in loops

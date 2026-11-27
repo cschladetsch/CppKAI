@@ -79,6 +79,23 @@ TEST_F(ConsoleRuntimeErrorTests, FunctionFromAnEarlierInputPointsAtItsDefinition
               "             ^\n");
 }
 
+// A run that throws used to leave the Executor stopped (break_ set, its
+// frames on the context stack), so every later input did nothing and no
+// later error was reported: the REPL went quiet after its first error.
+TEST_F(ConsoleRuntimeErrorTests, AfterARuntimeErrorTheNextInputRuns) {
+    ASSERT_EQ(FirstLine(Language::Rho, "print(nope)"), "Error: 1:7: CannotResolve: label=nope");
+    EXPECT_EQ(Report(Language::Rho, "y = 1 + 1"), "");
+    console_.Process(String("y"));
+    ASSERT_FALSE(data_->Empty());
+    EXPECT_EQ(ConstDeref<int>(data_->Top()), 2);
+}
+
+TEST_F(ConsoleRuntimeErrorTests, EveryRuntimeErrorIsReported) {
+    EXPECT_EQ(FirstLine(Language::Rho, "print(1/0)"), "Error: 1:8: Division by zero");
+    EXPECT_EQ(FirstLine(Language::Rho, "print(nope)"), "Error: 1:7: CannotResolve: label=nope");
+    EXPECT_EQ(FirstLine(Language::Pi, "1 0 /"), "Error: 1:5: Division by zero");
+}
+
 TEST_F(ConsoleRuntimeErrorTests, UndefinedNameInPi) {
     EXPECT_EQ(FirstLine(Language::Pi, "1 2 + nope"), "Error: 1:7: CannotResolve: path=nope");
 }

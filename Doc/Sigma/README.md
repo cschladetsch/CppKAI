@@ -590,19 +590,19 @@ m = mean(samples)
 m
 ```
 
-The generated Rho differs from hand-written Rho in four ways, each to work
-around current Rho behaviour:
+The generated Rho differs from hand-written Rho in a few ways:
 
 - **Top-level functions come first.** Rho binds a function when its `fun`
   statement runs, and a call to a name that is not bound yet is a
   `CannotResolve` error. Sigma lets a call come before its definition, so
   the emitter writes every top-level function ahead of the other statements.
 
-- **Every operator expression is parenthesised.** Rho parses `-1 + 5` as `-1`:
-  a leading sign returns early in `RhoParser::Additive()` and the rest of the
-  line is dropped.
-- **`x op= e` becomes `x = (x op e)`.** Rho's `+=` family throws
-  "Unimplemented operation" at runtime.
+- **Every operator expression is parenthesised,** so the generated Rho
+  never depends on Rho's precedence rules.
+- **`x op= e` becomes `x = (x op e)`,** and **`a && b` becomes
+  `(a ? b : false)`** (`||` likewise). Rho now does both itself, the same
+  way; Sigma writes them out because its types decide, for example, whether
+  the `+` widens to `float`.
 - **`int` to `float` is written as `(e + 0.0)`.** Otherwise a `float`
   variable would hold an `Int` at runtime, and `x / 2` would divide as
   integers.
@@ -658,12 +658,6 @@ flowchart BT
 - **`!` only as the last statement of a function body.** In Rho, a replace
   (`f(x)!`) inside an `if` or a loop corrupts the data stack or hangs, so
   Sigma rejects it there. See [Continuation operators](#continuation-operators).
-- **No escape sequences in strings.** Rho keeps a backslash and the character
-  after it as two characters, so `"a\nb"` has size 4, not 3, and contains no
-  newline. For the same reason a string literal can hold a double quote or an
-  apostrophe but not both; Sigma uses whichever quote is free in the generated
-  Rho and rejects text that needs the pair: `a string cannot contain both '
-  and "`.
 
 ## Source and tests
 
@@ -702,10 +696,10 @@ syntax (semicolons, comments, tabs, CRLF, `assert`), shifts and the bitwise
 precedence ladder, widening inside list and map literals, scope and
 reference semantics, the `SigmaTranslator` API (determinism, sessions, error
 format), and the exact examples printed in this document.
-`SigmaStringTests` covers string literals and how Sigma picks the quote
-character in the generated Rho.
+`SigmaStringTests` covers string literals: escapes, both kinds of quote in
+one string, and the double-quoted string written to Rho.
 `SigmaSemanticsTests` pins operator semantics: `&&` and `||` short-circuit
-(they are emitted as `?:`, since Rho's own operators evaluate both sides), void
+(they are emitted as `?:`), void
 operands and elements are rejected, `%` is int only, and string errors carry a
 position.
 `SigmaNativeTests` covers calling registered C++ functions, methods and

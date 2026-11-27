@@ -306,20 +306,23 @@ class RhoEmitter {
         const bool single = tok.slice.Start > 0 && line[tok.slice.Start - 1] == '\'';
         if (!single) return "\"" + text + "\"";
 
-        // Rho strings have no escapes, so pick the quote character that does
-        // not occur in the text. The lexer has already rejected text that
-        // needs both kinds.
+        // Written as a double-quoted Rho string, which takes the same escapes:
+        // a bare " is escaped, and \' (needed only inside '...') is a plain '.
         std::string value;
         for (size_t n = 0; n < text.size(); ++n) {
-            if (text[n] == '\\' && n + 1 < text.size() && text[n + 1] == '\'') {
-                value += '\'';
+            if (text[n] == '\\' && n + 1 < text.size()) {
+                if (text[n + 1] == '\'')
+                    value += '\'';
+                else
+                    value += text.substr(n, 2);
                 ++n;
+            } else if (text[n] == '"') {
+                value += "\\\"";
             } else {
                 value += text[n];
             }
         }
-        const char quote = value.find('"') != std::string::npos ? '\'' : '"';
-        return quote + value + quote;
+        return "\"" + value + "\"";
     }
 
     std::string Raw(const NodePtr &node) {

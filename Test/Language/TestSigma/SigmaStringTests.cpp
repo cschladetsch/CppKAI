@@ -1,6 +1,6 @@
-// Sigma string literals. Rho has no escape sequences, so a literal holds a
-// double quote or an apostrophe but not both; Sigma picks the quote character
-// that is free and rejects text that needs the pair.
+// Sigma string literals. They take Rho's escapes (\n \t \r \0 \\ \" \'),
+// and every literal is written to Rho double-quoted, so a string can hold
+// both kinds of quote.
 
 #include <gtest/gtest.h>
 
@@ -54,13 +54,20 @@ TEST_F(SigmaStringTests, EscapedApostropheInsideSingleQuotes) {
     EXPECT_EQ(Run<String>("s = 'it\\'s'\ns"), String("it's"));
 }
 
-TEST_F(SigmaStringTests, TheOtherQuoteIsUsedInGeneratedRho) {
-    EXPECT_EQ(Rho("s = 'say \"hi\"'"), "s = 'say \"hi\"'\n");
+TEST_F(SigmaStringTests, GeneratedRhoIsDoubleQuoted) {
+    EXPECT_EQ(Rho("s = 'say \"hi\"'"), "s = \"say \\\"hi\\\"\"\n");
     EXPECT_EQ(Rho("s = 'plain'"), "s = \"plain\"\n");
     EXPECT_EQ(Rho("s = \"it's\""), "s = \"it's\"\n");
 }
 
-TEST_F(SigmaStringTests, TextNeedingBothQuotesIsRejected) {
-    const std::string errors = Errors("s = 'a\\'b\"c'");
-    EXPECT_NE(errors.find("a string cannot contain both"), std::string::npos) << errors;
+TEST_F(SigmaStringTests, TextWithBothQuotes) {
+    EXPECT_EQ(Run<String>("s = 'a\\'b\"c'\ns"), String("a'b\"c"));
+    EXPECT_EQ(Run<String>("s = \"a'b\\\"c\"\ns"), String("a'b\"c"));
+}
+
+TEST_F(SigmaStringTests, Escapes) {
+    EXPECT_EQ(Run<int>("s = \"a\\nb\"\ns.size()"), 3);
+    EXPECT_EQ(Run<String>("s = \"a\\tb\"\ns"), String("a\tb"));
+    EXPECT_EQ(Run<String>("s = \"back\\\\slash\"\ns"), String("back\\slash"));
+    EXPECT_EQ(Run<String>("s = 'line\\none'\ns"), String("line\none"));
 }

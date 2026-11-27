@@ -194,8 +194,10 @@ TEST_F(PiContinuationOperatorTest, BitwiseOrErrorHandling) {
     EXPECT_ANY_THROW(console_.Execute("5 |"));
     EXPECT_TRUE(stack->Empty());
 
-    EXPECT_NO_THROW(console_.Execute("\"hello\" 5 |"));
-    EXPECT_LE(stack->Size(), 1);
+    // A string has no bitwise or. This used to "not throw" only because the
+    // failed run above had left the Executor stopped, so nothing ran.
+    stack->Clear();
+    EXPECT_THROW(console_.Execute("\"hello\" 5 |"), kai::exception::TypeMismatch);
     stack->Clear();
 }
 
