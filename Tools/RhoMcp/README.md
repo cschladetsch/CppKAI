@@ -95,7 +95,8 @@ Error: Failed to execute: ...\snippet.rho
 --- exit code 1 ---
 ```
 
-A runtime error, such as using an undefined name:
+A runtime error, such as using an undefined name, is reported the same way,
+at the instruction that failed:
 
 ```rho
 print(undefinedvar)
@@ -104,7 +105,10 @@ print(undefinedvar)
 ```
 (no output)
 --- stderr ---
-Exception: [Executor.cpp:489] CannotResolve: label=undefinedvar
+Error: 1:7: CannotResolve: label=undefinedvar
+
+print(undefinedvar)
+      ^
 Error: Failed to execute: ...\snippet.rho
 --- exit code 1 ---
 ```

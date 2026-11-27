@@ -415,6 +415,17 @@ The element type of a list literal is the common type of its elements:
 identical types, or `int` and `float` mixed (the ints are widened). Anything
 else is an error, as is an empty literal without a declared type.
 
+An index must be in `0 .. xs.size() - 1`. Anything else, negative included,
+stops the program with a runtime error at the `[`, for reads and writes
+alike, and the same goes for a missing map key:
+
+```
+Error: 2:12: Index out of range: index=5, size=2
+
+y: int = xs[5]
+           ^
+```
+
 ## Native C++ types
 
 Any class registered with the Registry can be used as a type by its
@@ -517,6 +528,30 @@ b: bool = a > 10 ? 1 : 0
 6:20: conditional branch: expected bool, got int
 6:24: conditional branch: expected bool, got int
 ```
+
+A runtime error, such as division by zero or a failed `assert`, is reported
+at its place in the Sigma source too, although the program runs as generated
+Rho:
+
+```sigma
+r: int = half(7)
+fun half(n: int) -> int
+    d: int = 0
+    return n / d
+```
+
+```
+Error: 4:14: Division by zero
+
+    return n / d
+             ^
+```
+
+The emitter notes which Sigma statement wrote each line of Rho, so the line is
+always the Sigma one. For the column, the failing name or operator in the Rho
+line is matched to the same occurrence in the Sigma line. Where the two lines
+don't agree on it, for example a pack element `xs__0`, the column is the start
+of the statement.
 
 ## How Sigma compiles
 

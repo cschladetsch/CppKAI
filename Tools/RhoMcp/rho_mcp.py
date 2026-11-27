@@ -35,10 +35,11 @@ def run_rho(
     function, `print(x)` writes output. Only printed values appear in the
     result; the value of the last expression is not echoed in script mode.
     A function must be defined before it is called.
-    Errors come back under `--- stderr ---` with a non-zero exit code:
-    lexer and parser errors as `line:column: message` (1-based) with a caret,
-    runtime errors as `Exception: ...` (e.g. `CannotResolve: label=x` for an
-    undefined name).
+    Errors come back under `--- stderr ---` with a non-zero exit code, as
+    `Error: line:column: message` (1-based) with the source line and a caret:
+    lexer and parser errors, and runtime errors at the instruction that
+    failed (e.g. `CannotResolve: label=x` for an undefined name, or
+    `Division by zero`).
     """
     if not CONSOLE.exists():
         return f"KAI Console not found at {CONSOLE}. Build CppKAI or set KAI_CONSOLE."

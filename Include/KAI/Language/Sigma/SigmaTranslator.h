@@ -43,7 +43,12 @@ class SigmaTranslator : public TranslatorBase<SigmaParser> {
     void TranslateNode(AstNodePtr) override {}
 
    private:
+    /// Where a position in the generated Rho came from in the Sigma source.
+    [[nodiscard]] SourceLocation ToSigma(SourceLocation inRho) const;
+
     std::string rho_;
+    std::vector<SourceLocation> origins_;  // per line of rho_
+    std::shared_ptr<const std::string> sigmaSource_;
     std::vector<std::string> errors_;
     SigmaChecker::Globals session_;
 };

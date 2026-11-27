@@ -340,7 +340,7 @@ Covered by `Test/Network/NestedFutureTest.cpp`, `NestedFutureParamTests.cpp` and
 ./Console -t 2 script.rho    # run with trace level 2
 ```
 
-A script that fails stops with its error on stderr, and `Console -n` exits with code 1. Lexer and parser errors give a 1-based `line:column`, the source line and a caret; runtime errors include using an undefined name (`CannotResolve`):
+A script that fails stops with its error on stderr, and `Console -n` exits with code 1. Lexer, parser and runtime errors all give a 1-based `line:column`, the source line and a caret. A runtime error points at the instruction that failed, in Pi, Rho or Sigma, even inside a function called from elsewhere:
 
 ```
 Error: 2:5: Unterminated string literal
@@ -348,6 +348,13 @@ Error: 2:5: Unterminated string literal
 x = 1
 y = "abc
     ^
+```
+
+```
+Error: 2:14: Division by zero
+
+    return n / 0
+             ^
 ```
 
 ```

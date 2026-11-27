@@ -23,7 +23,7 @@ The whole file is translated as a program, so every line runs. A script that fai
 |---------|--------------|
 | Lexer or parser error, Pi or Rho | `Error: line:column: message`, both 1-based, then the source line with a caret |
 | Sigma type error | `Error: line:column: message`, one per error |
-| Runtime error | `Exception: ...`, e.g. `CannotResolve: label=x` for an undefined name, or `Division by zero` |
+| Runtime error, Pi, Rho or Sigma | `Error: line:column: message` at the instruction that failed, then the source line with a caret, e.g. `CannotResolve: label=x` for an undefined name, or `Division by zero` |
 
 ```
 $ ./Bin/Console -n bad.rho
@@ -33,6 +33,8 @@ print("foo" + "bar')
               ^
 Error: Failed to execute: bad.rho
 ```
+
+A runtime error inside a function points at the line in the function body, wherever it was called from; in the REPL that can be an earlier input. Line numbers count every line of the file, comments and blank lines included. Sigma errors point at the Sigma source, not the Rho it compiles to: the line is exact, and the column is the failing name or operator where Sigma and the generated Rho agree, otherwise the start of the statement. Code in a `pi { }` block inside Rho has no recorded position, so its errors print the message alone.
 
 Only what the program prints appears on stdout; the value of the last expression is not echoed when running a file.
 
