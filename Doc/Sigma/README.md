@@ -41,7 +41,7 @@ flowchart LR
   - [Variadic templates](#variadic-templates)
 - [Statements](#statements)
 - [Expressions](#expressions)
-- [Lists and maps](#lists-and-maps)
+- [Lists, maps and strings](#lists-maps-and-strings)
 - [Native C++ types](#native-c-types)
 - [Talking to C++](#talking-to-c)
 - [Pi blocks and `any`](#pi-blocks-and-any)
@@ -396,11 +396,12 @@ From lowest to highest precedence:
 - `int` with `int` gives `int`, so `7 / 2` is `3`. If either operand is a
   `float`, the result is a `float`.
 - Calls, indexing and `.` must follow a name: `g[1][0]` and
-  `xs.slice(1, 3).size()` are fine. A list literal may be followed by `.`,
-  as in `[1, 2].at(0)` or `[1, 2, 3].size()`, but `[1, 2][0]` is rejected,
-  because Rho would read it as two lists; the error suggests `.at(i)`.
+  `xs.slice(1, 3).size()` are fine. A list or string literal may be
+  followed by `.`, as in `[1, 2].at(0)` or `"hi".size()`, but `[1, 2][0]`
+  and `"hi"[0]` are rejected, because Rho would read the first as two
+  lists; the error suggests `.at(i)`.
 
-## Lists and maps
+## Lists, maps and strings
 
 | Expression | Type |
 |------------|------|
@@ -410,15 +411,16 @@ From lowest to highest precedence:
 | `xs.slice(a, b)` | `List[T]` |
 | `m[k]`, `m.at(k)` | `V`, with `k: str` |
 | `m.keys()` | `List[str]` |
+| `s[i]`, `s.at(i)` | `str`, one character, with `i: int` |
 | `m.size()`, `s.size()` | `int` |
 
 The element type of a list literal is the common type of its elements:
 identical types, or `int` and `float` mixed (the ints are widened). Anything
 else is an error, as is an empty literal without a declared type.
 
-An index must be in `0 .. xs.size() - 1`. Anything else, negative included,
-stops the program with a runtime error at the `[`, for reads and writes
-alike, and the same goes for a missing map key:
+An index must be in `0 .. xs.size() - 1` (or `s.size() - 1` for a string).
+Anything else, negative included, stops the program with a runtime error at
+the `[`, for reads and writes alike, and the same goes for a missing map key:
 
 ```
 Error: 2:12: Index out of range: index=5, size=2
@@ -672,7 +674,7 @@ flowchart BT
 | Headers | `Include/KAI/Language/Sigma` |
 | Sources | `Source/Library/Language/Sigma/Source` (the `SigmaLang` library) |
 | Design notes | [`Doc/Sigma.md`](../Sigma.md): continuation operators |
-| Tests | `Test/Language/TestSigma` (`TestSigma`: 614 tests) |
+| Tests | `Test/Language/TestSigma` (`TestSigma`: 619 tests) |
 | Example programs | `Test/Language/TestSigma/Scripts/*.sigma` (115 programs) |
 
 Build and run the tests from the CppKAI root:
@@ -722,5 +724,6 @@ filter, fold), variadic folds, list and map element assignment, nested
 control flow, recursion (Ackermann, fast power, Fibonacci), operator edge
 cases, the exact `line:col: message` of common static errors, and calls that
 come before the function's definition.
-`SigmaListAtTests` covers `xs.at(i)` and `m.at(k)`: on names, literals and
-chains, their types and errors, and the rejected `[1, 2][0]`.
+`SigmaListAtTests` covers `xs.at(i)`, `m.at(k)`, `s[i]` and `s.at(i)`: on
+names, literals and chains, their types and errors, and the rejected
+`[1, 2][0]` and `"ab"[0]`.

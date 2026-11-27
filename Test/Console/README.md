@@ -44,7 +44,7 @@ flowchart LR
 - Inside a function body, an `if` block, and a function defined in an earlier input
 - Sigma positions are in the Sigma source, including a function hoisted above its call
 - `1 0 /` in Pi raises `Division by zero` instead of being folded to 0
-- A list or string index out of range, negative included, raises `Index out of range` at the `[` for reads and writes, in Rho and Sigma; so do a non-integer index and indexing a value that is not a list
+- A list or string index out of range, negative included, raises `Index out of range` at the `[` for reads and writes, in Rho and Sigma, and at Pi's `at`; so do a non-integer index and indexing a value that is not a list
 - Line numbers in files count comments and blank lines
 
 **Languages and networking**

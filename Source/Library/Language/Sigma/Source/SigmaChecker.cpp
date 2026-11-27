@@ -1093,6 +1093,11 @@ SigmaTypePtr SigmaChecker::Index(const NodePtr &node) {
         Convert(at, Expr(at, T(Kind::Str)), T(Kind::Str), "map key");
         return container->args[1];
     }
+    if (container->Is(Kind::Str)) {
+        // A character is a one-character str.
+        Convert(at, Expr(at, T(Kind::Int)), T(Kind::Int), "string index");
+        return T(Kind::Str);
+    }
     Expr(at);
     if (IsAny(container)) return container;
     Report(node, std::format("{} cannot be indexed", container->ToString()));
@@ -1527,6 +1532,7 @@ SigmaTypePtr SigmaChecker::MethodCall(const NodePtr &call, const NodePtr &member
         if (name == "keys") return Arguments(call, what, {}, args), SigmaType::ListOf(receiver->args[0]);
     } else if (receiver->Is(Kind::Str)) {
         if (name == "size") return Arguments(call, what, {}, args), T(Kind::Int);
+        if (name == "at") return Arguments(call, what, {T(Kind::Int)}, args), T(Kind::Str);  // s[i]
     } else if (receiver->Is(Kind::Native) && reg_ != nullptr) {
         // Reflected C++ methods, using the signatures ClassBuilder records.
         const ClassBase *klass = nullptr;

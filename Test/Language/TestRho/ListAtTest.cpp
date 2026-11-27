@@ -78,6 +78,15 @@ TEST_F(ListAtTest, TheFirstErrorIsTheOneReported) {
     EXPECT_EQ(TranslateError("print([1, 2][1])"), "1:13: A list literal cannot be indexed with [ ]; use .at(i)");
 }
 
+TEST_F(ListAtTest, AStringLiteralTakesMethods) {
+    EXPECT_EQ(Value<String>("\"hello\".at(1)"), String("e"));
+    EXPECT_EQ(Value<int>("\"hello\".size()"), 5);
+}
+
+TEST_F(ListAtTest, IndexingAStringLiteralIsAnError) {
+    EXPECT_EQ(TranslateError("c = \"ab\"[0]"), "1:9: A string literal cannot be indexed with [ ]; use .at(i)");
+}
+
 TEST_F(ListAtTest, AListLiteralOnItsOwnLineIsUnchanged) {
     EXPECT_EQ(TranslateError("x = [1, 2]\ny = [3]"), "");
 }

@@ -484,11 +484,11 @@ TEST_F(SigmaRangeTests, ListIndexMustBeInt) {
         "2:8: list index: expected int, got float");
 }
 
-TEST_F(SigmaRangeTests, StringsCannotBeIndexed) {
+TEST_F(SigmaRangeTests, AStringIndexMustBeAnInt) {
     ExpectFirstError(
         "s = \"abc\"\n"
-        "c = s[1]\n",
-        "2:6: str cannot be indexed");
+        "c = s[\"x\"]\n",
+        "2:7: string index: expected int, got str");
 }
 
 TEST_F(SigmaRangeTests, CompoundAssignNeedsAName) {

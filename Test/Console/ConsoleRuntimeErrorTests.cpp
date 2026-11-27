@@ -157,6 +157,26 @@ TEST_F(ConsoleRuntimeErrorTests, UndefinedNameInsideAForLoopKeepsItsDetails) {
               "Error: 2:9: CannotResolve: label=nope");
 }
 
+// Pi's `at` checks as [ ] does: it used to give nothing past the end of a
+// string and std::vector's own message past the end of a list.
+TEST_F(ConsoleRuntimeErrorTests, PiAtPastTheEndOfAString) {
+    EXPECT_EQ(FirstLine(Language::Pi, "\"hello\" 9 at"), "Error: 1:11: Index out of range: index=9, size=5");
+}
+
+TEST_F(ConsoleRuntimeErrorTests, PiAtPastTheEndOfAList) {
+    EXPECT_EQ(FirstLine(Language::Pi, "[10 20 30] 9 at"), "Error: 1:14: Index out of range: index=9, size=3");
+}
+
+TEST_F(ConsoleRuntimeErrorTests, PiAtWithANonIntIndex) {
+    EXPECT_EQ(FirstLine(Language::Pi, "\"hello\" \"x\" at"), "Error: 1:13: Type Mismatch: expected=Signed32, got=String");
+}
+
+TEST_F(ConsoleRuntimeErrorTests, PiAtInRange) {
+    EXPECT_EQ(Report(Language::Pi, "\"hello\" 1 at"), "");
+    ASSERT_FALSE(data_->Empty());
+    EXPECT_EQ(ConstDeref<String>(data_->Top()), String("e"));
+}
+
 TEST_F(ConsoleRuntimeErrorTests, IndexesInRangeStillWork) {
     EXPECT_EQ(Report(Language::Rho, "xs = [1, 2]\nxs[1] = 7\ny = xs[0] + xs[1]"), "");
     console_.Process(String("y"));
