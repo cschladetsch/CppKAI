@@ -68,7 +68,7 @@ hr{border:none;border-top:0.5px solid var(--kai-border);margin:3rem 0}
   <section class="hero">
     <p class="hero-eyebrow">Distributed computing · C++23 · Est. ~2003</p>
     <h1>KAI is a distributed computing<br>framework written in modern C++.</h1>
-    <p class="hero-sub">Full reflection, network-transparent continuations, and three custom languages — without requiring modification to existing source code.</p>
+    <p class="hero-sub">Full reflection, network-transparent continuations, and four custom languages — without requiring modification to existing source code.</p>
     <div class="hero-cta">
       <a class="btn-primary" href="https://github.com/cschladetsch/CppKAI">View on GitHub</a>
       <a class="btn-ghost" href="architecture.html">Architecture overview →</a>
@@ -107,7 +107,7 @@ hr{border:none;border-top:0.5px solid var(--kai-border);margin:3rem 0}
 
   <section id="languages" style="margin-bottom:3rem">
     <p class="section-label">Languages</p>
-    <p style="font-size:0.93rem;color:#888480;max-width:580px;margin-bottom:1.25rem;line-height:1.7">Three purpose-built languages with a defined compilation relationship. Rho compiles to Pi; Pi is what the executor runs. Tau is orthogonal — it defines distributed interfaces.</p>
+    <p style="font-size:0.93rem;color:#888480;max-width:580px;margin-bottom:1.25rem;line-height:1.7">Four purpose-built languages with a defined compilation relationship. Sigma is the typed layer: Rho's syntax plus static types, type-checked, then compiled to Rho. Rho compiles to Pi; Pi is what the executor runs. Tau is orthogonal — it defines distributed interfaces.</p>
 
     <table class="lang-table">
       <tr>
@@ -121,9 +121,14 @@ hr{border:none;border-top:0.5px solid var(--kai-border);margin:3rem 0}
         <td>Structured syntax that compiles to Pi bytecode. Exists so that humans don't have to write Pi directly.</td>
       </tr>
       <tr>
+        <td>σ &nbsp;Sigma</td>
+        <td>Typed layer</td>
+        <td>Rho's syntax plus static types. Every program is type-checked before it runs, then compiled to Rho.</td>
+      </tr>
+      <tr>
         <td>τ &nbsp;Tau</td>
         <td>Interface definition</td>
-        <td>Describes distributed object contracts across process boundaries. Orthogonal to Pi and Rho.</td>
+        <td>Describes distributed object contracts across process boundaries. Orthogonal to Pi, Rho and Sigma.</td>
       </tr>
     </table>
 
